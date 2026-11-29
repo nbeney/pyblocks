@@ -533,7 +533,10 @@ ws.addChangeListener(e=>{
   if(f)setTimeout(()=>{if(!b.isDisposed())b.getField(f).showEditor()})}});
 cm.on('change',(_,c)=>{if(c.origin==='setValue')return;pC=true;setStatus('syncing');clearTimeout(tC);tC=setTimeout(codeToBlocks,700)});
 
-function load(code){clearTimeout(tB);clearTimeout(tC);cm.setValue(code);codeToBlocks()}
+// Example code may be written with the content on its own lines (a newline right after the
+// opening backtick and before the closing one); trim those edge newlines.
+const trimEOL=s=>typeof s==='string'?s.replace(/^\r?\n/,'').replace(/\r?\n[ \t]*$/,''):'';
+function load(code){clearTimeout(tB);clearTimeout(tC);cm.setValue(trimEOL(code));codeToBlocks()}
 /* Examples menu (built from window.PB_EXAMPLES, see examples.js) */
 const exm=$('exm');
 if(!Object.keys(window.PB_EXAMPLES||{}).length){const n=document.createElement('div');n.className='mi';n.textContent='examples.js not found';n.style.opacity='.5';exm.appendChild(n)}
