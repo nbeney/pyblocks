@@ -489,7 +489,7 @@ function rebuild(ast){Blockly.Events.disable();
 /* ---------- Workspace + two-way sync ---------- */
 const $=id=>document.getElementById(id);
 const out=$('out');
-ws=Blockly.inject('blockly',{toolbox,renderer:'zelos',trashcan:true,
+ws=Blockly.inject('blockly',{toolbox,media:'https://cdn.jsdelivr.net/npm/blockly@10.4.3/media/',renderer:'zelos',trashcan:true,
  zoom:{controls:true,wheel:false,startScale:.95},grid:{spacing:24,length:3,colour:'#8884',snap:true},move:{scrollbars:true,drag:true,wheel:true}});
 // Close the open toolbox category and any open dropdown or field editor when the user clicks anywhere outside the Blockly area.
 // (Dropdowns and editors live outside #blockly, so clicks inside them must not count as "outside".)
