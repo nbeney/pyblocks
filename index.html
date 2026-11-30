@@ -510,6 +510,9 @@ function rebuild(ast){Blockly.Events.disable();
 /* ---------- Workspace + two-way sync ---------- */
 const $=id=>document.getElementById(id);
 const out=$('out');
+// Keep references to pane elements: when a pane is a hidden Dockview tab its DOM is detached,
+// so a getElementById lookup at call time would return null.
+const bpaneEl=$('bpane'),blocklyEl=$('blockly');
 
 /* ---------- Dockview pane layout (draggable, reorderable, resizable; auto-saved) ---------- */
 /* Mount the three pane <section>s into Dockview BEFORE Blockly is injected, so #blockly is a
@@ -550,7 +553,7 @@ ws=Blockly.inject('blockly',{toolbox,media:'https://cdn.jsdelivr.net/npm/blockly
  zoom:{controls:true,wheel:false,startScale:.95},grid:{spacing:24,length:3,colour:'#8884',snap:true},move:{scrollbars:true,drag:true,wheel:true}});
 // Close the open toolbox category and any open dropdown or field editor when the user clicks anywhere outside the Blockly area.
 // (Dropdowns and editors live outside #blockly, so clicks inside them must not count as "outside".)
-document.addEventListener('pointerdown',e=>{if($('blockly').contains(e.target)||e.target.closest('.blocklyDropDownDiv,.blocklyWidgetDiv'))return;ws.hideChaff(true);const t=ws.getToolbox();if(t&&t.getSelectedItem())t.clearSelection()},true);
+document.addEventListener('pointerdown',e=>{if(blocklyEl.contains(e.target)||e.target.closest('.blocklyDropDownDiv,.blocklyWidgetDiv'))return;ws.hideChaff(true);const t=ws.getToolbox();if(t&&t.getSelectedItem())t.clearSelection()},true);
 ws.registerToolboxCategoryCallback('PYFUNCS',()=>{
  const L=[{kind:'block',type:'py_def',fields:{NAME:'say_hello',P:''}}];
  funcNames().forEach(f=>{const k=defParams(f)||0,x={F:f},ex={n:k};
@@ -563,10 +566,10 @@ ws.registerToolboxCategoryCallback('PYVARS',()=>{const v=allVars();
  else{L.push({kind:'block',type:'py_set',fields:{N:v[0]},inputs:{V:N(0)}},{kind:'block',type:'py_change',fields:{N:v[0]},inputs:{V:N(1)}});
   v.forEach(x=>L.push({kind:'block',type:'py_var',fields:{N:x}}))}
  return L});
-new ResizeObserver(()=>Blockly.svgResize(ws)).observe($('blockly'));
+new ResizeObserver(()=>Blockly.svgResize(ws)).observe(blocklyEl);
 
 const SI={ok:'lucide:circle-check',syncing:'lucide:refresh-cw',warn:'lucide:triangle-alert'};
-function setStatus(kind,msg){const s=$('status');s.className=kind;if(kind==='warn')$('bpane').classList.add('stale');else if(kind==='ok')$('bpane').classList.remove('stale');
+function setStatus(kind,msg){const s=$('status');s.className=kind;if(kind==='warn')bpaneEl.classList.add('stale');else if(kind==='ok')bpaneEl.classList.remove('stale');
  const t=msg||(kind==='syncing'?'Syncing…':'Blocks and code are in sync');$('stxt').textContent=t;s.title=t;$('sicon').setAttribute('icon',SI[kind])}
 const cm=CodeMirror($('ed'),{value:'',mode:'python',lineNumbers:true,indentUnit:4,
  extraKeys:{Tab:'indentMore','Shift-Tab':'indentLess','Ctrl-/':'toggleComment','Cmd-/':'toggleComment'}});
